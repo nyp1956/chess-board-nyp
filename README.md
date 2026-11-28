@@ -89,7 +89,7 @@ The board and its control bar are placed inside a `<div class="chess-board-wrapp
 - `select(square)`: selects a piece. Returns `true` if it was selected. Only pieces of the side to move can be selected. Calls `onSelect`.
 - `clearSelection()`: removes the selection and the highlighted targets.
 - `flip()`: toggles `flipped`.
-- `configure(changes)`: changes settings. Invalid values throw a `RangeError`, and no settings change. Does not emit `chessboard:change`.
+- `configure(changes)`: changes settings. Invalid values throw a `RangeError`, and no settings change. Does not emit `chessboard:change`, but emits `chessboard:settingschange` if any value changed.
 - `setHeaders(headers)`: replaces the PGN headers used for download. The new headers are not merged with the old ones.
 - `setBestMove(uci)`: sets a best move, described under [Analysis arrows](#analysis-arrows).
 - `previewMove(from, to, promotion = 'q')`: shows the position after a move without changing the game. Returns `false` for an illegal move. The preview disappears when the position changes, or when `clearPreview()` is called. Use it for hover previews.
@@ -116,6 +116,8 @@ Read-only properties:
 | `'navigate'` | `goTo`, `undo`, `redo`, and the navigation buttons or keys. |
 | `'position'` | `setPosition`, `reset` and `setLine`. |
 | `'delete'` | `deleteMovesAfterPosition`, when moves were deleted. |
+
+`chessboard:settingschange` also bubbles up from `board.element`, and is emitted by `configure()` (including changes made in the Settings panel, flip and locale) when at least one value changes. Its `detail.changes` contains only the changed settings, e.g. `{ theme: 'forest' }`.
 
 ### Game state (`ChessGame`)
 

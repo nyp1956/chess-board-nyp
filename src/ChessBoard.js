@@ -105,11 +105,15 @@ export default class ChessBoard {
   }
 
   configure(changes = {}) {
-    const next = { ...this.#settings, ...pickSettings(changes) };
+    const previous = this.#settings;
+    const picked = pickSettings(changes);
+    const next = { ...previous, ...picked };
     this.#validateSettings(next);
     this.#settings = next;
     this.render();
     this.#syncControls();
+    const changed = Object.keys(picked).filter((key) => next[key] !== previous[key]);
+    if (changed.length) this.#emitSettings(Object.fromEntries(changed.map((key) => [key, next[key]])));
   }
 
   flip() {
@@ -381,6 +385,14 @@ export default class ChessBoard {
     this.element.dispatchEvent(new CustomEvent('chessboard:change', {
       bubbles: true,
       detail: { reason, ply: this.#game.ply(), total: this.#game.total() },
+    }));
+  }
+
+  // Dispatches chessboard:settingschange with the settings whose values changed in configure().
+  #emitSettings(changes) {
+    this.element.dispatchEvent(new CustomEvent('chessboard:settingschange', {
+      bubbles: true,
+      detail: { changes },
     }));
   }
 
