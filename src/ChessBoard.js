@@ -58,6 +58,7 @@ export default class ChessBoard {
     this.#validateSettings(this.#settings);
     this.onMove = options.onMove ?? null;
     this.onSelect = options.onSelect ?? null;
+    this.onSettingsChange = options.onSettingsChange ?? null;
 
     this.#wrapper = document.createElement('div');
     this.#wrapper.className = 'chess-board-wrapper';
@@ -394,6 +395,7 @@ export default class ChessBoard {
       bubbles: true,
       detail: { changes },
     }));
+    this.onSettingsChange?.(changes, this);
   }
 
   #buildCells() {

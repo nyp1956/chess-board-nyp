@@ -77,6 +77,7 @@ The board and its control bar are placed inside a `<div class="chess-board-wrapp
 | `locale` | browser language | `'da'` or `'en'`. Other browser languages use English. An unknown value throws a `RangeError`. |
 | `onMove` | `null` | `(move, board)` is called after each successful move. `move` is the chess.js move object. |
 | `onSelect` | `null` | `(square, targets)` is called when a piece is selected. |
+| `onSettingsChange` | `null` | `(changes, board)` is called when `configure()` changes at least one value. `changes` has only the changed settings, e.g. `{ theme: 'forest' }`. |
 
 ### Board methods
 
