@@ -161,13 +161,16 @@ export default class ChessBoard {
     this.render();
   }
 
-  // Sætter evalueringen i centibonde, set fra hvid (positiv = hvid er bedst). null viser en neutral bar.
+  // Sætter evalueringen i centibonde, set fra hvid (positiv = hvid er bedst). null skjuler baren.
   // Vises kun, når settings.evalBar er sand. Opdaterer kun baren, så en åben forvandlingsdialog bevares.
   setEvaluation(centipawns) {
     if (centipawns !== null && !Number.isFinite(centipawns)) throw new TypeError(`Invalid evaluation: ${centipawns}`);
     this.#evaluation = centipawns;
     const bar = this.element.querySelector('.chess-board__eval');
-    if (bar) bar.replaceWith(...this.#buildEvalBar());
+    const [next] = this.#buildEvalBar();
+    if (bar && next) bar.replaceWith(next);
+    else if (bar) bar.remove();
+    else if (next) this.element.append(next);
   }
 
   // Viser stillingen efter et træk uden at ændre spillet. Visningen forsvinder, når stillingen ændres.
@@ -306,13 +309,13 @@ export default class ChessBoard {
   }
 
   // Baren ligger i højre rammekolonne (kolonne 10) og dækker rank 6 til 3, altså de fire midterste felter.
+  // Vises kun, når der er en evaluering.
   #buildEvalBar() {
-    if (!this.#settings.evalBar) return [];
+    if (!this.#settings.evalBar || this.#evaluation === null) return [];
     const bar = createCell('div', 'chess-board__eval', 10, 4);
     bar.style.gridRow = '4 / 8';
-    const whiteShare = this.#evaluation === null ? 0.5 : evalWhiteShare(this.#evaluation);
-    bar.style.setProperty('--eval-white', `${(whiteShare * 100).toFixed(2)}%`);
-    if (this.#evaluation !== null) bar.title = `${this.#evaluation >= 0 ? '+' : ''}${(this.#evaluation / 100).toFixed(2)}`;
+    bar.style.setProperty('--eval-white', `${(evalWhiteShare(this.#evaluation) * 100).toFixed(2)}%`);
+    bar.title = `${this.#evaluation >= 0 ? '+' : ''}${(this.#evaluation / 100).toFixed(2)}`;
     // Markering hver 100 centibonde, placeret på samme sigmoid som fyldningen.
     for (let cp = -1000; cp <= 1000; cp += 100) {
       const tick = document.createElement('span');
