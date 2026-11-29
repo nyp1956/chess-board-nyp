@@ -27,6 +27,8 @@ const DEMO_TEXT = {
     'promotion.b': 'Løber',
     'promotion.n': 'Springer',
     'options.draggable': 'Tillad træk med musen/fingeren',
+    'options.evalBar': 'Vis evalueringsbar',
+    'evaluation.label': 'Evaluering i centibonde (+ = hvid):',
     'moves.heading': 'Trækliste',
     'sizes.heading': 'Forskellige parent-bredder',
     'sizes.intro': 'Hvert bræt er uafhængigt og har sit eget spil. Mellem-brættet har kontrolbjælken skjult og viser kun en stilling.',
@@ -63,6 +65,8 @@ const DEMO_TEXT = {
     'promotion.b': 'Bishop',
     'promotion.n': 'Knight',
     'options.draggable': 'Allow moves with mouse/finger',
+    'options.evalBar': 'Show evaluation bar',
+    'evaluation.label': 'Evaluation in centipawns (+ = White):',
     'moves.heading': 'Move list',
     'sizes.heading': 'Different parent widths',
     'sizes.intro': 'Each board is independent and has its own game. The medium board has the control bar hidden and shows only a position.',
@@ -94,6 +98,9 @@ const promotionSelect = document.querySelector('#promotion');
 const languageSelect = document.querySelector('#language');
 const controlsInput = document.querySelector('#controls');
 const draggableInput = document.querySelector('#draggable');
+const evalBarInput = document.querySelector('#eval-bar');
+const evaluationInput = document.querySelector('#evaluation');
+const evaluationOutput = document.querySelector('#evaluation-output');
 const newGameButton = document.querySelector('#new-game');
 
 let demoLocale;
@@ -104,17 +111,25 @@ const board = new ChessBoard(mainFrame, {
   promotion: promotionSelect.value,
   controls: controlsInput.checked,
   draggable: draggableInput.checked,
+  evalBar: evalBarInput.checked,
 });
 const boards = [board, ...createSecondaryBoards()];
 
 applyLanguage(board.settings.locale);
 setMainWidth(DEFAULT_WIDTH);
+board.setEvaluation(Number(evaluationInput.value));
 
 sizeInput.addEventListener('input', () => setMainWidth(Number(sizeInput.value)));
 languageSelect.addEventListener('change', () => changeLanguage(languageSelect.value));
 promotionSelect.addEventListener('change', () => board.configure({ promotion: promotionSelect.value }));
 controlsInput.addEventListener('change', () => board.configure({ controls: controlsInput.checked }));
 draggableInput.addEventListener('change', () => board.configure({ draggable: draggableInput.checked }));
+evalBarInput.addEventListener('change', () => board.configure({ evalBar: evalBarInput.checked }));
+evaluationInput.addEventListener('input', () => {
+  const centipawns = Number(evaluationInput.value);
+  evaluationOutput.textContent = String(centipawns);
+  board.setEvaluation(centipawns);
+});
 
 mainFrame.addEventListener('chessboard:change', refresh);
 

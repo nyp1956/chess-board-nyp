@@ -21,6 +21,7 @@ const DEFAULT_SETTINGS = {
   showCoordinates: true,
   showLastMoveArrow: false,
   showBestMoveArrow: false,
+  evalBar: false,
   thinFrame: false,
   promotion: 'ask',
   controls: true,
@@ -44,6 +45,7 @@ export default class ChessBoard {
   #promotionDialog = null;
   #promotionKeydown = null;
   #bestMove = null;
+  #evaluation = null;
   #preview = null;
 
   constructor(container, options = {}) {
@@ -159,6 +161,15 @@ export default class ChessBoard {
     this.render();
   }
 
+  // Sætter evalueringen i centibonde, set fra hvid (positiv = hvid er bedst). null viser en neutral bar.
+  // Vises kun, når settings.evalBar er sand. Opdaterer kun baren, så en åben forvandlingsdialog bevares.
+  setEvaluation(centipawns) {
+    if (centipawns !== null && !Number.isFinite(centipawns)) throw new TypeError(`Invalid evaluation: ${centipawns}`);
+    this.#evaluation = centipawns;
+    const bar = this.element.querySelector('.chess-board__eval');
+    if (bar) bar.replaceWith(...this.#buildEvalBar());
+  }
+
   // Viser stillingen efter et træk uden at ændre spillet. Visningen forsvinder, når stillingen ændres.
   // Returnerer false, hvis trækket er ulovligt.
   previewMove(from, to, promotion = 'q') {
@@ -252,7 +263,7 @@ export default class ChessBoard {
 
   render() {
     this.#closePromotion();
-    const { flipped, pieceStyle, theme, showCoordinates, thinFrame, keyboard, locale } = this.#settings;
+    const { flipped, pieceStyle, theme, showCoordinates, thinFrame, evalBar, keyboard, locale } = this.#settings;
     this.element.setAttribute('aria-label', this.#customAriaLabel ?? translate(locale, 'board.label'));
     this.element.className = [
       'chess-board',
@@ -261,10 +272,11 @@ export default class ChessBoard {
       flipped && 'chess-board--flipped',
       !showCoordinates && 'chess-board--no-coordinates',
       thinFrame && 'chess-board--thin-frame',
+      evalBar && 'chess-board--eval-bar',
     ].filter(Boolean).join(' ');
     if (keyboard) this.element.tabIndex = 0;
     else this.element.removeAttribute('tabindex');
-    this.element.replaceChildren(...this.#buildCells(), ...this.#buildArrows());
+    this.element.replaceChildren(...this.#buildCells(), ...this.#buildArrows(), ...this.#buildEvalBar(), ...this.#buildTurnIndicator());
   }
 
   // Stillingen der vises: forhåndsvisningen, hvis den gælder for den aktuelle stilling, ellers selve spillet.
@@ -291,6 +303,36 @@ export default class ChessBoard {
   #currentBestMove() {
     if (this.#bestMove?.position !== positionKey(this.#game.fen())) return null;
     return this.#bestMove.uci;
+  }
+
+  // Baren ligger i højre rammekolonne (kolonne 10) og dækker rank 6 til 3, altså de fire midterste felter.
+  #buildEvalBar() {
+    if (!this.#settings.evalBar) return [];
+    const bar = createCell('div', 'chess-board__eval', 10, 4);
+    bar.style.gridRow = '4 / 8';
+    const whiteShare = this.#evaluation === null ? 0.5 : evalWhiteShare(this.#evaluation);
+    bar.style.setProperty('--eval-white', `${(whiteShare * 100).toFixed(2)}%`);
+    if (this.#evaluation !== null) bar.title = `${this.#evaluation >= 0 ? '+' : ''}${(this.#evaluation / 100).toFixed(2)}`;
+    // Markering hver 100 centibonde, placeret på samme sigmoid som fyldningen.
+    for (let cp = -1000; cp <= 1000; cp += 100) {
+      const tick = document.createElement('span');
+      tick.className = 'chess-board__eval-tick';
+      tick.style.setProperty('--tick', `${(evalWhiteShare(cp) * 100).toFixed(2)}%`);
+      bar.append(tick);
+    }
+    bar.setAttribute('aria-hidden', 'true');
+    return [bar];
+  }
+
+  // Skive i rækken for rank 8 (sort er til træk) eller rank 1 (hvid er til træk). Rækken følger rangnumrene, så den også passer ved vendt bræt.
+  #buildTurnIndicator() {
+    if (!this.#settings.evalBar) return [];
+    const whiteToMove = this.#game.turn() === 'w';
+    const rank = whiteToMove ? 1 : 8;
+    const row = this.#settings.flipped ? rank + 1 : 10 - rank;
+    const indicator = createCell('span', `chess-board__turn chess-board__turn--${whiteToMove ? 'white' : 'black'}`, 10, row);
+    indicator.setAttribute('aria-hidden', 'true');
+    return [indicator];
   }
 
   destroy() {
@@ -695,6 +737,11 @@ function arrowElement(className, markup, frame) {
 // Klokketal (halvtræk og træknummer) ignoreres, så samme stilling altid giver samme nøgle.
 function positionKey(fen) {
   return fen.split(' ').slice(0, 4).join(' ');
+}
+
+// Sigmoid som i Elo: 400 centibonde svarer til 10 gange så god chance.
+function evalWhiteShare(centipawns) {
+  return 1 / (1 + 10 ** (-centipawns / 400));
 }
 
 function arrowMarkup(fromSquare, toSquare, flipped, frame) {

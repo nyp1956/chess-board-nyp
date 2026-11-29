@@ -69,6 +69,7 @@ The board and its control bar are placed inside a `<div class="chess-board-wrapp
 | `showCoordinates` | `true` | Shows file and rank labels. |
 | `showLastMoveArrow` | `false` | Draws an arrow from the last move's from-square to its to-square. |
 | `showBestMoveArrow` | `false` | Shows the arrow set with `setBestMove`. |
+| `evalBar` | `false` | Shows an evaluation bar in the right frame, spanning ranks 3 to 6 and half the frame width, with a mark every 100 centipawns. The fill is set with `setEvaluation`. A disc on the rank 8 or rank 1 row of the frame shows which side is to move. With `thinFrame` on, the bar and disc sit in a narrow strip on the right. |
 | `thinFrame` | `false` | Replaces the wooden frame with a thin outline. File and rank labels are hidden, because they are drawn in the frame. |
 | `promotion` | `'ask'` | `'ask'` opens a piece picker. `'q'`, `'r'`, `'b'` or `'n'` promote automatically. |
 | `controls` | `true` | Shows the control bar under the board. |
@@ -93,6 +94,7 @@ The board and its control bar are placed inside a `<div class="chess-board-wrapp
 - `configure(changes)`: changes settings. Invalid values throw a `RangeError`, and no settings change. Does not emit `chessboard:change`, but emits `chessboard:settingschange` if any value changed.
 - `setHeaders(headers)`: replaces the PGN headers used for download. The new headers are not merged with the old ones.
 - `setBestMove(uci)`: sets a best move, described under [Analysis arrows](#analysis-arrows).
+- `setEvaluation(centipawns)`: sets the evaluation bar, in centipawns from White's view (positive = White is better). `null` shows an even bar. Throws a `TypeError` if the value is not a finite number or `null`. Only visible when `evalBar` is `true`.
 - `previewMove(from, to, promotion = 'q')`: shows the position after a move without changing the game. Returns `false` for an illegal move. The preview disappears when the position changes, or when `clearPreview()` is called. Use it for hover previews.
 - `clearPreview()`: removes the preview.
 - `deleteMovesAfterPosition()`: deletes the moves after the current position. Returns the number of deleted moves and emits `chessboard:change` with `reason: 'delete'` if any were deleted.
@@ -191,7 +193,7 @@ default `Event` is `Chess board`, and the file name is always `game-<date>.pgn`.
 
 Changes made in the Settings panel are saved in `localStorage` under `chess-board-nyp:settings`. The saved keys are `playbackSpeed`, `pieceStyle`,
 `theme`, `showCoordinates`, `showLastMoveArrow` and `keyboard`. When a board is created, saved values take priority over the constructor options. Invalid or unknown saved values are ignored.
-`locale`, `promotion`, `flipped`, `showBestMoveArrow` and `thinFrame` are not saved.
+`locale`, `promotion`, `flipped`, `showBestMoveArrow`, `evalBar` and `thinFrame` are not saved.
 
 ### Analysis arrows
 
