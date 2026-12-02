@@ -212,6 +212,8 @@ The board's size comes from CSS on its parent element, for example `#board-conta
 
 `boardThemes` is an array of theme names: `['clay', 'forest', 'slate']`. `pieceStyles` is an object with the keys `standard` and `chess24`. Each style maps the piece letters (`K`, `Q`, `R`, `B`, `N`, `P` for white and `k`, `q`, `r`, `b`, `n`, `p` for black) to image URLs.
 
+TypeScript declarations are included in `src/index.d.ts`, so `ChessBoard`, `ChessGame`, `GameControls` and the option types are typed when the package is imported.
+
 ## Project structure
 
 - `src/ChessBoard.js` – the board: rendering, mouse, touch and keyboard input, and the public API.

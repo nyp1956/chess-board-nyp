@@ -4,8 +4,12 @@
   "private": true,
   "type": "module",
   "description": "Objektorienteret skakbraet i JavaScript med demo-side",
+  "types": "./src/index.d.ts",
   "exports": {
-    ".": "./src/index.js",
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
     "./chess-board.css": "./src/chess-board.css",
     "./chess-game-controls.css": "./src/chess-game-controls.css",
     "./src/*": "./src/*"
