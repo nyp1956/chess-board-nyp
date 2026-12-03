@@ -97,6 +97,8 @@ export class ChessBoard {
   onSettingsChange: ((changes: BoardSettingsChanges, board: ChessBoard) => void) | null;
 
   setHeaders(headers?: Record<string, string>): void;
+  setPgnSource(source: ((headers: Record<string, string>) => string | null) | null): void;
+  exportPgn(headers?: Record<string, string>): string;
   configure(changes?: BoardSettingsChanges): void;
   flip(): void;
   setPosition(fen: string): void;

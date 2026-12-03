@@ -292,7 +292,7 @@ export default class GameControls {
     const { game } = this.#board;
     if (game.total() === 0) return;
     const date = new Date().toISOString().slice(0, 10);
-    const pgn = game.pgn({ Event: 'Chess board', Date: date.replaceAll('-', '.'), ...this.#board.headers });
+    const pgn = this.#board.exportPgn({ Event: 'Chess board', Date: date.replaceAll('-', '.'), ...this.#board.headers });
     const blob = new Blob([pgn], { type: 'application/x-chess-pgn;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

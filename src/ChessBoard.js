@@ -42,6 +42,7 @@ export default class ChessBoard {
   #wrapper;
   #headers;
   #customAriaLabel;
+  #pgnSource = null;
   #promotionDialog = null;
   #promotionKeydown = null;
   #bestMove = null;
@@ -105,6 +106,17 @@ export default class ChessBoard {
 
   setHeaders(headers = {}) {
     this.#headers = { ...headers };
+  }
+
+  // Sets how Download PGN writes the game. source(headers) returns the PGN text, or null to use the board's own moves.
+  setPgnSource(source = null) {
+    if (source !== null && typeof source !== 'function') throw new TypeError('PGN source must be a function or null');
+    this.#pgnSource = source;
+  }
+
+  // The PGN text that Download PGN writes for the given headers.
+  exportPgn(headers = {}) {
+    return this.#pgnSource?.(headers) ?? this.#game.pgn(headers);
   }
 
   configure(changes = {}) {

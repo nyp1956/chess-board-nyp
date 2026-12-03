@@ -93,6 +93,8 @@ The board and its control bar are placed inside a `<div class="chess-board-wrapp
 - `flip()`: toggles `flipped`.
 - `configure(changes)`: changes settings. Invalid values throw a `RangeError`, and no settings change. Does not emit `chessboard:change`, but emits `chessboard:settingschange` if any value changed.
 - `setHeaders(headers)`: replaces the PGN headers used for download. The new headers are not merged with the old ones.
+- `setPgnSource(source)`: sets the function that writes the PGN for download. It is called with the download headers and returns the PGN text, or `null` to use the board's own moves. `setPgnSource(null)` restores the default. The page uses it to download comments, NAGs and variations, which the board does not keep. Throws a `TypeError` if `source` is neither a function nor `null`.
+- `exportPgn(headers)`: returns the PGN text that Download PGN writes for the given headers.
 - `setBestMove(uci)`: sets a best move, described under [Analysis arrows](#analysis-arrows).
 - `setEvaluation(centipawns)`: sets the evaluation bar, in centipawns from White's view (positive = White is better). `null` hides the bar. Throws a `TypeError` if the value is not a finite number or `null`. The bar is only visible when `evalBar` is `true` and there is a value.
 - `previewMove(from, to, promotion = 'q')`: shows the position after a move without changing the game. Returns `false` for an illegal move. The preview disappears when the position changes, or when `clearPreview()` is called. Use it for hover previews.
