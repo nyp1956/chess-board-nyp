@@ -23,7 +23,6 @@
     "release:patch": "git pull && npm version patch -m \"chore: release %s\" && git push --follow-tags"
   },
   "dependencies": {
-    "chess-pgn-nyp": "file:../chess-pgn-nyp",
     "chess.js": "^1.4.0"
   },
   "devDependencies": {
